@@ -4,7 +4,7 @@ type QuestionType =
     type: "single",
     question: string,
     variants: string[],
-    rightAnswer: number
+    rightAnswer: number | null
 }
 | {
     id: number,
@@ -35,4 +35,15 @@ function TestStorage() {
     return QuizoraTests
 }
 
-export default TestStorage
+function AddTest(NewTest: TestType) {
+    const QuizoraTests = TestStorage()
+
+    const UpdatedTests: TestType[] = [
+        ...QuizoraTests,
+        NewTest
+    ]
+
+    localStorage.setItem("QuizoraTests", JSON.stringify(UpdatedTests))
+}
+
+export { TestStorage, AddTest };

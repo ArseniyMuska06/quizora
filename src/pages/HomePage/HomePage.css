@@ -1,22 +1,3 @@
-.create-test-button {
-    border: 1px solid #7045d5;
-    background-color: #7045d5;
-    color: white;
-    padding: 0.65rem 1.4rem;
-    font-size: 11pt;
-    font-weight: 500;
-    border-radius: 10px;
-    transition: color 0.15s ease, border 0.15s ease, transform 0.15s ease;
-    box-shadow: 0 10px 10px rgba(176, 175, 175, 0.325);
-}
-
-.create-test-button:hover {
-    border-color: #6037c5;
-    background-color: #6037c5;
-    cursor: pointer;
-    transform: translateY(-1.5px);
-}
-
 .tests-list {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router"
-import TestStorage from "../../utils/TestStorage"
+import { TestStorage } from "../../utils/TestStorage"
 import "./HomePage.css"
 import { useEffect } from "react"
 
@@ -21,7 +21,7 @@ function HomePage() {
                     <p className="quizora-logo">Quizora</p>
                     <div className="header-buttons">
                         <button className="text-button">Редагувати тести</button>
-                        <button className="create-test-button">Створити</button>
+                        <button className="create-test-button" onClick={() => navigate('/create')}>Створити</button>
                     </div>
                 </div>
             </header>
@@ -31,7 +31,7 @@ function HomePage() {
                     <h1 className="home-title">Усі тести</h1>
                     <div className="tests-list">
                         {QuizoraTests.length === 0 && (
-                            <p>Тестів поки немає. Створи свій перший тест.</p>
+                            <p>Тестів поки немає</p>
                         )}
 
                         {QuizoraTests.map((item) => {

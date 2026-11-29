@@ -1,5 +1,5 @@
 import { useParams } from "react-router"
-import TestStorage from "../../utils/TestStorage"
+import { TestStorage } from "../../utils/TestStorage"
 import TestInfo from "../../components/TestInfo/TestInfo"
 import TestTaking from "../../components/TestTaking/TestTaking"
 import { useState } from "react"
