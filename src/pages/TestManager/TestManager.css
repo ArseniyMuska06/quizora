@@ -1,0 +1,62 @@
+.my-tests-empty-state {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    background-color: white;
+    border: 1px dashed #dcd2f2;
+    border-radius: 20px;
+}
+
+.my-tests-empty-state p {
+    color: #817b91;
+    text-align: center;
+    max-width: 45ch;
+    line-height: 1.5;
+}
+
+.manager-test-preview {
+    background-color: transparent;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 17px;
+}
+
+.manager-test-preview:hover {
+    cursor: pointer;
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(168, 168, 168, 0.518);
+}
+
+.manager-test-preview .test-preview {
+    cursor: default;
+    border-bottom: none;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    transform: none;
+    box-shadow: none;
+}
+
+.manager-test-preview .test-preview:hover {
+    border-color: #d8c9f8;
+}
+
+.delete-test-button {
+    width: 100%;
+    background-color: #d54545;
+    border: 1px solid #d54545;
+    border-top: none;
+    border-bottom-left-radius: 17px;
+    border-bottom-right-radius: 17px;
+    color: white;
+    padding: 1rem 0;
+    transition: background-color 0.2s ease, border 0.2s ease;
+}
+
+.delete-test-button:hover {
+    cursor: pointer;
+    background-color: #b83a3a;
+    border-color: #b83a3a;
+}

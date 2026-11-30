@@ -41,7 +41,7 @@ function CreateTestPage() {
             <header className="header row-mode">
                 <div className="content">
                     <p className="quizora-logo">Quizora</p>
-                    <button className="text-button" onClick={() => navigate('/')}>Усі тести</button>
+                    <button className="text-button" onClick={() => navigate('/')}>На головну</button>
                 </div>
             </header>
 

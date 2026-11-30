@@ -20,7 +20,7 @@ function HomePage() {
                 <div className="content">
                     <p className="quizora-logo">Quizora</p>
                     <div className="header-buttons">
-                        <button className="text-button">Редагувати тести</button>
+                        <button className="text-button" onClick={() => navigate('/manager')}>Керування тестами</button>
                         <button className="create-test-button" onClick={() => navigate('/create')}>Створити</button>
                     </div>
                 </div>
@@ -29,6 +29,7 @@ function HomePage() {
             <main className="main">
                 <div className="content">
                     <h1 className="home-title">Усі тести</h1>
+                    
                     <div className="tests-list">
                         {QuizoraTests.length === 0 && (
                             <p>Тестів поки немає</p>
