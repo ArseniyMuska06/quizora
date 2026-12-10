@@ -95,7 +95,8 @@
     accent-color: #7045d5;
 }
 
-.text-answer p {
+.text-answer label {
+    display: block;
     color: #655e74;
     font-size: 11pt;
     font-weight: 600;

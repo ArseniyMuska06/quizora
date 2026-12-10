@@ -1,8 +1,10 @@
 import { useEffect } from "react"
-import type { TestType } from "../../utils/TestStorage"
+import type { TestType, QuestionType } from "../../utils/TestStorage"
 import { UpdateUserStats } from "../../utils/UserStats"
 import { useNavigate } from "react-router"
 import "./TestResults.css"
+import AppFooter from "../AppFooter/AppFooter"
+import AppHeader from "../AppHeader/AppHeader"
 
 type AnswerType = number | number[] | string | null
 
@@ -11,33 +13,60 @@ type ParamsType = {
     testAnswers: AnswerType[]
 }
 
+type GradeAnswerType = {
+    question: QuestionType,
+    answer: AnswerType
+}
+
+type GradeAnswerResultType = "right" | "wrong" | "skipped"
+
+function GradeAnswer({question, answer}: GradeAnswerType): GradeAnswerResultType {
+    if (answer === null) return "skipped"
+
+    if (question.type === "single") {
+        if ((typeof answer === "number") && (answer === question.rightAnswer)) {
+            return "right"
+        }
+
+        return "wrong"
+    }
+
+    if (question.type === "multiple") {
+        if ((Array.isArray(answer) && answer.length > 0) &&
+        (question.rightAnswer.length === answer.length) &&
+        (question.rightAnswer.every((variant) => answer.includes(variant)))) {
+            return "right"
+        }
+
+        if ((Array.isArray(answer)) && (answer.length === 0)) {
+            return "skipped"
+        }
+
+        return "wrong"
+    }
+
+    if ((typeof answer === "string") && (answer.trim() === "")) {
+        return "skipped"
+    }
+
+    if ((typeof answer === "string" && answer.trim() !== "") && (question.rightAnswer.trim() === answer.trim())) {
+        return "right"
+    } else return "wrong"
+}
+
+function GetStatusLabel(answerCheck: GradeAnswerResultType): string {
+    if (answerCheck === "right") return "Правильно"
+    if (answerCheck === "wrong") return "Неправильно"
+    return "Пропущено"
+}
+
 function TestResults({test, testAnswers}: ParamsType) {
     const navigate = useNavigate()
 
     const rightAnswersCount = test.questions.filter((item, index) => {
         const yourVariant = testAnswers[index]
-
-        if (item.type === "single") {
-            if ((typeof yourVariant === "number") && (item.rightAnswer === yourVariant)) {
-                return true
-            }
-        }
-        
-        if (item.type === "multiple") {
-            if ((Array.isArray(yourVariant) && yourVariant.length > 0) &&
-            (item.rightAnswer.length === yourVariant.length) &&
-            (item.rightAnswer.every((variant) => yourVariant.includes(variant)))) {
-                return true
-            }
-        }
-
-        if (item.type === "text") {
-            if ((typeof yourVariant === "string" && yourVariant.trim() !== "") && (item.rightAnswer.trim() === yourVariant.trim())) {
-                return true
-            }
-        }
-
-        return false
+        const answerCheck = GradeAnswer({question: item, answer: yourVariant})
+        return (answerCheck === "right") ? true : false
     }).length
 
     const rightAnswersPercent = Math.round((rightAnswersCount / test.questions.length) * 100)
@@ -51,14 +80,9 @@ function TestResults({test, testAnswers}: ParamsType) {
 
     return (
         <>
-            <header className="header row-mode">
-                <div className="content">
-                    <p className="quizora-logo">Quizora</p>
-                    <button className="text-button" onClick={() => navigate('/')}>На головну</button>
-                </div>
-            </header>
+            <AppHeader type="back-to-home" />
 
-            <main className="main">
+            <main>
                 <div className="content">
                     <div className="test-results-summary">
                         <p className="test-results-label">результат тесту</p>
@@ -79,52 +103,17 @@ function TestResults({test, testAnswers}: ParamsType) {
                         <div className="answer-review-list">
                             {test.questions.map((item, index) => {
                                 const yourVariant = testAnswers[index]
+                                const answerCheck = GradeAnswer({question: item, answer: yourVariant})
+                                const statusLabel = GetStatusLabel(answerCheck)
 
                                 return (
                                     <div className="answer-review-card" key={item.id}>
-                                        <p className="answer-review-number">{item.id}</p>
+                                        <p className="answer-review-number">{index + 1}</p>
 
                                         <div className="answer-review-content">
                                             <div className="answer-review-header">
-                                                <p className="answer-review-question"> {item.question}</p>
-
-                                                {(item.type === "single") && <p className={
-                                                    typeof yourVariant === "number" ? (
-                                                        (item.rightAnswer === yourVariant) ? "answer-review-status right" : "answer-review-status wrong"
-                                                    ) : "answer-review-status skipped"
-                                                }>
-                                                    {
-                                                        typeof yourVariant === "number" ? (
-                                                            (item.rightAnswer === yourVariant) ? "Правильно" : "Неправильно"
-                                                        ) : "Пропущено"
-                                                    }
-                                                </p>}
-
-                                                {(item.type === "multiple") && <p className={
-                                                    (Array.isArray(yourVariant) && yourVariant.length > 0) ? (
-                                                        ((item.rightAnswer.length === yourVariant.length) && 
-                                                        (item.rightAnswer.every((variant) => yourVariant.includes(variant)))) ? "answer-review-status right" : "answer-review-status wrong"
-                                                    ) : "answer-review-status skipped"
-                                                }>
-                                                    {
-                                                        (Array.isArray(yourVariant) && yourVariant.length > 0) ? (
-                                                            ((item.rightAnswer.length === yourVariant.length) && 
-                                                            (item.rightAnswer.every((variant) => yourVariant.includes(variant)))) ? "Правильно" : "Неправильно"
-                                                        ) : "Пропущено"
-                                                    }
-                                                </p>}
-
-                                                {(item.type === "text") && <p className={
-                                                    (typeof yourVariant === "string" && yourVariant.trim() !== "") ? (
-                                                        (item.rightAnswer.trim() === yourVariant.trim()) ? "answer-review-status right" : "answer-review-status wrong"
-                                                    ) : "answer-review-status skipped"
-                                                }>
-                                                        {
-                                                        (typeof yourVariant === "string" && yourVariant.trim() !== "") ? (
-                                                            (item.rightAnswer.trim() === yourVariant.trim()) ? "Правильно" : "Неправильно"
-                                                        ) : "Пропущено"
-                                                    }    
-                                                </p>}
+                                                <p className="answer-review-question">{item.question}</p>
+                                                <p className={`answer-review-status ${answerCheck}`}>{statusLabel}</p>
                                             </div>
 
                                             <div className="answer-review-comparison">
@@ -161,7 +150,7 @@ function TestResults({test, testAnswers}: ParamsType) {
                                                     <p className="label">правильна відповідь</p>
                                                     <p>
                                                         {
-                                                            item.type === "single" && item.variants[item.rightAnswer]
+                                                            item.type === "single" && (item.rightAnswer === null ? "Правильну відповідь не вказано" : item.variants[item.rightAnswer])
                                                         }
 
                                                         {
@@ -187,12 +176,7 @@ function TestResults({test, testAnswers}: ParamsType) {
                 </div>
             </main>
 
-            <footer className="footer">
-                <div className="content">
-                    <p>Quizora — створюй тести та перевіряй знання</p>
-                    <p>© 2026 Quizora</p>
-                </div>
-            </footer>
+            <AppFooter/>
         </>
     )
 }

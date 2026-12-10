@@ -1,33 +1,6 @@
-type QuestionType = 
-| {
-    id: number,
-    type: "single",
-    question: string,
-    variants: string[],
-    rightAnswer: number | null
-}
-| {
-    id: number,
-    type: "multiple",
-    question: string,
-    variants: string[],
-    rightAnswer: number[]
-}
-| {
-    id: number,
-    type: "text",
-    question: string,
-    rightAnswer: string
-}
+import type { TestType } from "./TestStorage"
 
-export type TestType = {
-    id: string,
-    name: string,
-    description: string,
-    questions: QuestionType[]
-}
-
-const defaultTests: TestType[] = [
+export const defaultTests: TestType[] = [
   {
     "id": "js001",
     "name": "Основи JavaScript",
@@ -464,37 +437,3 @@ const defaultTests: TestType[] = [
     ]
   }
 ]
-
-function TestStorage(): TestType[] {
-    const tests = localStorage.getItem("QuizoraTests")
-
-    if (tests === null) {
-        localStorage.setItem("QuizoraTests", JSON.stringify(defaultTests))
-        return defaultTests
-    }
-
-    return JSON.parse(tests)
-}
-
-function AddTest(NewTest: TestType) {
-    const QuizoraTests = TestStorage()
-
-    const UpdatedTests: TestType[] = [
-        ...QuizoraTests,
-        NewTest
-    ]
-
-    localStorage.setItem("QuizoraTests", JSON.stringify(UpdatedTests))
-}
-
-function DeleteTest(testId: string) {
-    const QuizoraTests = TestStorage()
-
-    const UpdatedTests: TestType[] = QuizoraTests.filter((item) => {
-        return item.id !== testId
-    })
-
-    localStorage.setItem("QuizoraTests", JSON.stringify(UpdatedTests))
-}
-
-export { TestStorage, AddTest, DeleteTest };

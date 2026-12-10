@@ -1,28 +1,33 @@
-import { useState } from "react"
+import { useState, Fragment } from "react"
 import { useNavigate } from "react-router"
-import { TestStorage, AddTest } from "../../utils/TestStorage"
-import type { TestType } from "../../utils/TestStorage"
+import { getTests, addTest } from "../../utils/TestStorage"
+import type { QuestionType, TestType } from "../../utils/TestStorage"
+import type { Dispatch, SetStateAction } from "react"
 import './CreateTestPage.css'
+import AppFooter from "../../components/AppFooter/AppFooter"
+import AppHeader from "../../components/AppHeader/AppHeader"
 
-function generateId(): string {
-    const tests = TestStorage()
+type QuestionTypeSelectProps = {
+    setNewTest: Dispatch<SetStateAction<TestType>>
+    ques: QuestionType,
+    index: number
+}
+
+function generateId(tests: TestType[]): string {
     const newId = Math.random().toString(36).slice(2, 8);
 
     const isSameId = tests.some(test => test.id === newId)
 
     if (isSameId) {
-        return generateId()
+        return generateId(tests)
     } else {
         return newId
     }
 }
 
-function CreateTestPage() {
-    const navigate = useNavigate()
-
-    const [creatingErrorText, setCreatingErrorText] = useState("")
-    const [newTest, setNewTest] = useState<TestType>({
-        id: generateId(),
+function createEmptyTest(tests: TestType[]): TestType {
+    return {
+        id: generateId(tests),
         name: "",
         description: "",
         questions: [
@@ -34,18 +39,123 @@ function CreateTestPage() {
                 rightAnswer: null
             }
         ]
-    })
+    }
+}
+
+function QuestionTypeSelect({setNewTest, ques, index}: QuestionTypeSelectProps) {
+    return (
+        <select id={`question-id-${ques.id}`} value={ques.type} onChange={e => {
+            const type = e.target.value
+
+            if (type === "single") {
+                setNewTest((prev) => ({
+                    ...prev,
+                    questions: prev.questions.map((item, subItem) => {
+                        if (subItem === index) return {
+                            ...item,
+                            type: "single",
+                            variants: ["", ""],
+                            rightAnswer: null
+                        }
+
+                        return item
+                    })
+                }))
+            }
+
+            if (type === "multiple") {
+                setNewTest((prev) => ({
+                    ...prev,
+                    questions: prev.questions.map((item, subItem) => {
+                        if (subItem === index) return {
+                            ...item,
+                            type: "multiple",
+                            variants: ["", ""],
+                            rightAnswer: []
+                        }
+
+                        return item
+                    })
+                }))
+            }
+
+            if (type === "text") {
+                setNewTest((prev) => ({
+                    ...prev,
+                    questions: prev.questions.map((item, subItem) => {
+                        if (subItem === index) return {
+                            id: item.id,
+                            type: "text",
+                            question: item.question,
+                            rightAnswer: ""
+                        }
+
+                        return item
+                    })
+                }))
+            }
+        }}>
+            <option value="single">Одна відповідь</option>
+            <option value="multiple">Кілька відповідей</option>
+            <option value="text">Текстова відповідь</option>
+        </select>
+    )
+}
+
+function validateDraft(newTest: TestType): string | null {
+    if ((newTest.name.trim() === "")) {
+        return "Не введено назву тесту"
+    }
+
+    if ((newTest.description.trim() === "")) {
+        return "Не введено опису тесту"
+    }
+
+    for (const [index, item] of newTest.questions.entries()) {
+        if (item.question.trim() === "") {
+            return `Питання ${index + 1}: не введено назву питання`
+        }
+
+        if (item.type === "single" || item.type === "multiple") {
+            for (const [subIndex, subItem] of item.variants.entries()) {
+                if (subItem.trim() === "") {
+                    return `Питання ${index + 1} варіант ${subIndex + 1}: не введено назву варіанту`
+                }
+            }
+        }
+
+        if ((item.type === "single" && item.rightAnswer === null) || 
+        (item.type === "multiple" && item.rightAnswer.length === 0)) {
+            return `Питання ${index + 1}: не обрано правильну відповідь`
+        }
+
+        if (item.type === "text" && item.rightAnswer.trim() === "") {
+            return `Питання ${index + 1}: не введено текстову відповідь`
+        }
+    }
+
+    return null
+}
+
+function CreateTestPage() {
+    const navigate = useNavigate()
+
+    const tests = getTests()
+
+    const [creatingErrorText, setCreatingErrorText] = useState("")
+
+    if (tests === null) {
+        setCreatingErrorText("Не вдалося прочитати тести. Відновіть їх на головній сторінці.")
+        return
+    }
+
+    const [newTest, setNewTest] = useState<TestType>(() => createEmptyTest(tests))
 
     return (
         <>
-            <header className="header row-mode">
-                <div className="content">
-                    <p className="quizora-logo">Quizora</p>
-                    <button className="text-button" onClick={() => navigate('/')}>На головну</button>
-                </div>
-            </header>
+            <AppHeader type="back-to-home" />
 
-            <main className="main">
+            <main>
                 <div className="content">
                     <div className="test-creator-header">
                         <h1>Створити тест</h1>
@@ -55,89 +165,40 @@ function CreateTestPage() {
                     <form className="test-creator-form" onSubmit={e => {
                         e.preventDefault()
 
-                        const isFilledTestInfo = (newTest.name.trim() === "" || 
-                        newTest.description.trim() === "") ? false : true
+                        const validationError  = validateDraft(newTest)
 
-                        const isFilledQuestion = newTest.questions.every((item) => {
-                            if (item.question.trim() === "") return false
-
-                            return true
-                        })
-
-                        const isFilledVariantName = newTest.questions.every((item) => {
-                            const isFilled = (item.type === "single" || item.type === "multiple") && item.variants.every((subItem) => {
-                                if (subItem.trim() === "") return false
-
-                                return true
-                            })
-
-                            if ((item.type === "single" || item.type === "multiple") &&
-                                !isFilled) return false
-
-                            return true
-                        })
-
-                        const isFilledRightAnswer = newTest.questions.every((item) => {
-                            if ((item.type === "single" && item.rightAnswer === null) || 
-                                (item.type === "multiple" && item.rightAnswer.length === 0) ||
-                                (item.type === "text" && item.rightAnswer.trim() === "")) return false
-
-                            return true
-                        })
-
-                        if (!isFilledTestInfo) {
-                            setCreatingErrorText("Не введено назву/опис тесту")
+                        if (validationError) {
+                            setCreatingErrorText(validationError)
                             return
                         }
 
-                        if (!isFilledQuestion) {
-                            setCreatingErrorText("Не введено назву для, як мінімум, одного запитання")
-                            return
-                        }
+                        setCreatingErrorText("")
+                        
+                        const isConfirmed = window.confirm("Чи впевнені ви в тому, що хочете створити тест?")
 
-                        if (!isFilledVariantName) {
-                            setCreatingErrorText("Не введено назву для, як мінімум, одного варіанта відповіді")
-                            return
-                        }
+                        if (isConfirmed) {
+                            const preparedNewTest: TestType = {
+                                ...newTest,
+                                questions: newTest.questions.map((item) => {
+                                    if (item.type === "text") return {
+                                        ...item,
+                                        rightAnswer: item.rightAnswer.trim()
+                                    }
 
-                        if (!isFilledRightAnswer) {
-                            setCreatingErrorText("Не вказано/введено правильну відповідь для, як мінімум, одного питання")
-                            return
-                        }
-
-                        if (isFilledTestInfo &&
-                            isFilledQuestion &&
-                            isFilledVariantName &&
-                            isFilledRightAnswer
-                        ) {
-                            const isComfirmed = window.confirm("Чи впевнені ви в тому, що хочете створити тест?")
-
-                            setCreatingErrorText("")
-
-                            if (isComfirmed) {
-                                const preparedNewTest: TestType = {
-                                    ...newTest,
-                                    questions: newTest.questions.map((item) => {
-                                        if (item.type === "text") return {
-                                            ...item,
-                                            rightAnswer: item.rightAnswer.trim()
-                                        }
-
-                                        return item
-                                    })
-                                }
-
-                                AddTest(preparedNewTest)
-                                navigate('/')
+                                    return item
+                                })
                             }
+
+                            addTest(preparedNewTest)
+                            navigate('/')
                         }
                     }}>
                         <div className="test-editor-fieldset">
                             <p className="label">Основна інформація</p>
 
                             <div className="form-field">
-                                <p>Назва тесту</p>
-                                <input placeholder="Наприклад, Основи веброзробки" required type="text" onChange={e => {
+                                <label htmlFor="test-name">Назва тесту</label>
+                                <input id="test-name" placeholder="Наприклад, Основи веброзробки" required type="text" onChange={e => {
                                     const name = e.target.value
 
                                     setNewTest((prev) => ({
@@ -147,8 +208,8 @@ function CreateTestPage() {
                             </div>
 
                             <div className="form-field">
-                                <p>Опис</p>
-                                <textarea placeholder="Коротко опишіть, які знання перевіряє тест" required onChange={e => {
+                                <label htmlFor="test-desc">Опис</label>
+                                <textarea id="test-desc" placeholder="Коротко опишіть, які знання перевіряє тест" required onChange={e => {
                                     const description = e.target.value
 
                                     setNewTest((prev) => ({
@@ -160,7 +221,7 @@ function CreateTestPage() {
 
                         {newTest.questions.map((ques, index) => {
                             return (
-                                <>
+                                <Fragment key={ques.id}>
                                     {(ques.type === "single") && (
                                         <div className="test-editor-fieldset">
                                             <div className="test-question-header">
@@ -170,21 +231,14 @@ function CreateTestPage() {
                                                         ...prev,
                                                         questions: prev.questions.filter((item) => {
                                                             return item.id !== ques.id
-                                                        }).map((item) => {
-                                                            if (item.id > ques.id) return {
-                                                                ...item,
-                                                                id: item.id - 1
-                                                            }
-
-                                                            return item
                                                         })
                                                     }))
                                                 }} style={(newTest.questions.length <= 1) ? { display: "none" } : { display: "block" }} type="button">Видалити запитання</button>
                                             </div>
 
                                             <div className="form-field">
-                                                <p>Текст запитання</p>
-                                                <input placeholder="Введіть запитання" required type="text" onChange={e => {
+                                                <label htmlFor={`ques-name-${ques.id}`}>Текст запитання</label>
+                                                <input id={`ques-name-${ques.id}`} placeholder="Введіть запитання" required type="text" onChange={e => {
                                                     const question = e.target.value
 
                                                     setNewTest((prev) => ({
@@ -201,62 +255,8 @@ function CreateTestPage() {
                                             </div>
 
                                             <div className="form-field">
-                                                <p>Тип відповіді</p>
-                                                <select value={ques.type} onChange={e => {
-                                                    const type = e.target.value
-
-                                                    if (type === "single") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    ...item,
-                                                                    type: "single",
-                                                                    variants: ["", ""],
-                                                                    rightAnswer: null
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-
-                                                    if (type === "multiple") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    ...item,
-                                                                    type: "multiple",
-                                                                    variants: ["", ""],
-                                                                    rightAnswer: []
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-
-                                                    if (type === "text") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    id: item.id,
-                                                                    type: "text",
-                                                                    question: item.question,
-                                                                    rightAnswer: ""
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-                                                }}>
-                                                    <option value="single">Одна відповідь</option>
-                                                    <option value="multiple">Кілька відповідей</option>
-                                                    <option value="text">Текстова відповідь</option>
-                                                </select>
+                                                <label htmlFor={`question-type-${ques.id}`}>Тип відповіді</label>
+                                                <QuestionTypeSelect setNewTest={setNewTest} ques={ques} index={index}/>
                                             </div>
 
                                             <div className="form-field">
@@ -267,7 +267,7 @@ function CreateTestPage() {
 
                                                 {(ques.variants.map((variant, varIndex) => {
                                                     return <div className="answer-option-row" key={varIndex}>
-                                                        <input onChange={() => {
+                                                        <input aria-label={`Варіант ${varIndex + 1} правильний`} onChange={() => {
                                                             setNewTest((prev) => ({
                                                                 ...prev,
                                                                 questions: prev.questions.map((quesItem, quesIndex) => {
@@ -301,7 +301,7 @@ function CreateTestPage() {
                                                             }))
                                                         }} placeholder={`Варіант ${varIndex + 1}`} required value={variant} type="text" />
                                                         
-                                                        <button type="button" onClick={() => {
+                                                        <button type="button" aria-label={`Видалити варіант ${varIndex + 1}`} onClick={() => {
                                                             setNewTest((prev) => ({
                                                                 ...prev,
                                                                 questions: prev.questions.map((quesItem, quesIndex) => {
@@ -370,8 +370,8 @@ function CreateTestPage() {
                                             </div>
 
                                             <div className="form-field">
-                                                <p>Текст запитання</p>
-                                                <input placeholder="Введіть запитання" required type="text" onChange={e => {
+                                                <label htmlFor={`ques-name-${ques.id}`}>Текст запитання</label>
+                                                <input id={`ques-name-${ques.id}`} placeholder="Введіть запитання" required type="text" onChange={e => {
                                                     const question = e.target.value
 
                                                     setNewTest((prev) => ({
@@ -388,62 +388,8 @@ function CreateTestPage() {
                                             </div>
 
                                             <div className="form-field">
-                                                <p>Тип відповіді</p>
-                                                <select value={ques.type} onChange={e => {
-                                                    const type = e.target.value
-
-                                                    if (type === "single") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    ...item,
-                                                                    type: "single",
-                                                                    variants: ["", ""],
-                                                                    rightAnswer: null
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-
-                                                    if (type === "multiple") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    ...item,
-                                                                    type: "multiple",
-                                                                    variants: ["", ""],
-                                                                    rightAnswer: []
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-
-                                                    if (type === "text") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    id: item.id,
-                                                                    type: "text",
-                                                                    question: item.question,
-                                                                    rightAnswer: ""
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-                                                }}>
-                                                    <option value="single">Одна відповідь</option>
-                                                    <option value="multiple">Кілька відповідей</option>
-                                                    <option value="text">Текстова відповідь</option>
-                                                </select>
+                                                <label htmlFor={`question-type-${ques.id}`}>Тип відповіді</label>
+                                                <QuestionTypeSelect setNewTest={setNewTest} ques={ques} index={index}/>
                                             </div>
 
                                             <div className="form-field">
@@ -579,8 +525,8 @@ function CreateTestPage() {
                                             </div>
 
                                             <div className="form-field">
-                                                <p>Текст запитання</p>
-                                                <input placeholder="Введіть запитання" required type="text" onChange={e => {
+                                                <label htmlFor={`ques-name-${ques.id}`}>Текст запитання</label>
+                                                <input id={`ques-name-${ques.id}`} placeholder="Введіть запитання" required type="text" onChange={e => {
                                                     const question = e.target.value
 
                                                     setNewTest((prev) => ({
@@ -597,62 +543,8 @@ function CreateTestPage() {
                                             </div>
 
                                             <div className="form-field">
-                                                <p>Тип відповіді</p>
-                                                <select value={ques.type} onChange={e => {
-                                                    const type = e.target.value
-
-                                                    if (type === "single") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    ...item,
-                                                                    type: "single",
-                                                                    variants: ["", ""],
-                                                                    rightAnswer: null
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-
-                                                    if (type === "multiple") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    ...item,
-                                                                    type: "multiple",
-                                                                    variants: ["", ""],
-                                                                    rightAnswer: []
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-
-                                                    if (type === "text") {
-                                                        setNewTest((prev) => ({
-                                                            ...prev,
-                                                            questions: prev.questions.map((item, subItem) => {
-                                                                if (subItem === index) return {
-                                                                    id: item.id,
-                                                                    type: "text",
-                                                                    question: item.question,
-                                                                    rightAnswer: ""
-                                                                }
-
-                                                                return item
-                                                            })
-                                                        }))
-                                                    }
-                                                }}>
-                                                    <option value="single">Одна відповідь</option>
-                                                    <option value="multiple">Кілька відповідей</option>
-                                                    <option value="text">Текстова відповідь</option>
-                                                </select>
+                                                <label htmlFor={`question-type-${ques.id}`}>Тип відповіді</label>
+                                                <QuestionTypeSelect setNewTest={setNewTest} ques={ques} index={index}/>
                                             </div>
 
                                             <div className="form-field">
@@ -677,7 +569,7 @@ function CreateTestPage() {
                                             </div>
                                         </div>
                                     )}
-                                </>
+                                </Fragment>
                             )
                         })}
 
@@ -700,19 +592,14 @@ function CreateTestPage() {
                         {creatingErrorText && <p className="error-message">{creatingErrorText}</p>}
 
                         <div className="form-actions">
-                            <button className="create-test-button creator" type="submit">Створити тест</button>
+                            <button className="primary-button creator" type="submit">Створити тест</button>
                         </div>
 
                     </form>
                 </div>
             </main>
 
-            <footer className="footer">
-                <div className="content">
-                    <p>Quizora — створюй тести та перевіряй знання</p>
-                    <p>© 2026 Quizora</p>
-                </div>
-            </footer>
+            <AppFooter />
         </>
     )
 }

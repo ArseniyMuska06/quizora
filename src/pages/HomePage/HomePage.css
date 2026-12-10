@@ -16,6 +16,8 @@
     border-radius: 17px;
     transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 0 20px rgba(207, 206, 206, 0.268);
+    text-decoration: none;
+    color: black;
 }
 
 .test-preview:hover {
@@ -37,11 +39,8 @@
         padding-right: 1.7rem;
     }
 
-    .create-test-button {
+    .primary-button {
         font-size: 10pt;
-    }
-
-    .create-test-button {
         padding: 0.65rem 0.8rem;
     }
 

@@ -1,8 +1,9 @@
-import { useNavigate } from "react-router"
 import { useState } from "react"
 import type { TestType } from "../../utils/TestStorage"
 import "./TestTaking.css"
 import TestResults from "../TestResults/TestResults"
+import AppFooter from "../AppFooter/AppFooter"
+import AppHeader from "../AppHeader/AppHeader"
 
 type TestInfoProps = {
     test: TestType
@@ -11,8 +12,6 @@ type TestInfoProps = {
 type AnswerType = number | number[] | string | null
 
 function TestTaking({test} : TestInfoProps) {
-    const navigate = useNavigate()
-
     const [questionNumber, setQuestionNumber] = useState(1)
     const [testAnswers, setTestAnswers] = useState<AnswerType[]>(
         () => Array(test.questions.length).fill(null)
@@ -35,14 +34,9 @@ function TestTaking({test} : TestInfoProps) {
         showResults ? <TestResults test={test} testAnswers={testAnswers} /> : 
 
         <>
-            <header className="header row-mode">
-                <div className="content">
-                    <p className="quizora-logo">Quizora</p>
-                    <button className="text-button" onClick={() => navigate('/')}>На головну</button>
-                </div>
-            </header>
+            <AppHeader type="back-to-home" />
 
-            <main className="main">
+            <main>
                 <div className="content">
                     <div className="test-taking-head">
                         <p style={{fontWeight: 600}}>{test.name}</p>
@@ -137,8 +131,8 @@ function TestTaking({test} : TestInfoProps) {
 
                         {(question.type === "text") && (
                             <div className="text-answer">
-                                <p>Ваша відповідь</p>
-                                <input placeholder="Введіть відповідь" type="text" name={"ques_" + questionNumber} onChange={(e) => {
+                                <label htmlFor="text-answer">Ваша відповідь</label>
+                                <input id="text-answer" placeholder="Введіть відповідь" type="text" name={"ques_" + questionNumber} onChange={(e) => {
                                     setTestAnswers((prev) => {
                                         const updated = [...prev]
                                         updated[questionNumber - 1] = e.target.value
@@ -159,12 +153,7 @@ function TestTaking({test} : TestInfoProps) {
                 </div>
             </main>
 
-            <footer className="footer">
-                <div className="content">
-                    <p>Quizora — створюй тести та перевіряй знання</p>
-                    <p>© 2026 Quizora</p>
-                </div>
-            </footer>
+            <AppFooter />
         </>
     )
 }

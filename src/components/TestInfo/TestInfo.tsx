@@ -1,7 +1,9 @@
-import { useNavigate } from "react-router"
 import type { TestType } from "../../utils/TestStorage"
-import { UserStats } from "../../utils/UserStats"
+import { getUserStats } from "../../utils/UserStats"
+import AppFooter from "../AppFooter/AppFooter"
 import "./TestInfo.css"
+import { useState } from "react"
+import AppHeader from "../AppHeader/AppHeader"
 
 type TestInfoProps = {
     test: TestType
@@ -9,21 +11,24 @@ type TestInfoProps = {
 }
 
 function TestInfo({setTestAction, test} : TestInfoProps) {
-    const navigate = useNavigate()
+    const [stats, setStats] = useState(() => getUserStats())
 
-    const stats = UserStats()
-    const testStats = stats.find((item) => {return item.id === test.id})
+    function handleResetStats() {
+        const isConfirmed = window.confirm("Скинути статистику всіх тестів? Попередні результати буде видалено")
+
+        if (isConfirmed) {
+            localStorage.setItem("UserStats", JSON.stringify([]))
+            setStats([])
+        }
+    }
+
+    const testStats = stats && stats.find((item) => {return item.id === test.id})
 
     return (
         <>
-            <header className="header row-mode">
-                <div className="content">
-                    <p className="quizora-logo">Quizora</p>
-                    <button className="text-button" onClick={() => navigate('/')}>На головну</button>
-                </div>
-            </header>
+            <AppHeader type="back-to-home" />
 
-            <main className="main">
+            <main>
                 <div className="content">
                     <div className="test-info">
                         <div className="test-info-header">
@@ -32,7 +37,12 @@ function TestInfo({setTestAction, test} : TestInfoProps) {
                             <p className="test-info-desc">{test.description}</p>
                         </div>
 
-                        <div className="test-stats">
+                        {(stats === null) && <div className="stats-status-panel">
+                            <p>Статистика пошкоджена</p>
+                            <button className="text-button purple" onClick={() => handleResetStats()}>Скинути статистику</button>
+                        </div>}
+
+                        {stats && <div className="test-stats">
                             <div className="last-result">
                                 <p className="text">Останній результат</p>
                                 <p className="number">{testStats ? testStats.lastResult : 0}%</p>
@@ -41,7 +51,7 @@ function TestInfo({setTestAction, test} : TestInfoProps) {
                                 <p className="text">Найкращий результат</p>
                                 <p className="number">{testStats ? testStats.bestResult : 0}%</p>
                             </div>
-                        </div>
+                        </div>}
 
                         <div className="test-info-footer">
                             <button className="start-test-button" onClick={() => setTestAction(true)}>Розпочати</button>
@@ -50,12 +60,7 @@ function TestInfo({setTestAction, test} : TestInfoProps) {
                 </div>
             </main>
 
-            <footer className="footer">
-                <div className="content">
-                    <p>Quizora — створюй тести та перевіряй знання</p>
-                    <p>© 2026 Quizora</p>
-                </div>
-            </footer>
+            <AppFooter/>
         </>
     )
 }
