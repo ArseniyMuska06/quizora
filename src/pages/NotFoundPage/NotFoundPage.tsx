@@ -1,10 +1,7 @@
-import { useNavigate } from "react-router"
 import AppFooter from "../../components/AppFooter/AppFooter"
 import AppHeader from "../../components/AppHeader/AppHeader"
 
 function NotFoundPage() {
-    const navigate = useNavigate()
-
     return (
         <>
             <AppHeader type="back-to-home" />

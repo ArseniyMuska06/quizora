@@ -30,6 +30,47 @@ export type TestType = {
     questions: QuestionType[]
 }
 
+function IsValidQuestion(question: unknown): question is QuestionType {
+    return (
+        typeof question === "object" &&
+        question !== null &&
+        "id" in question &&
+        typeof question.id === "number" &&
+        "type" in question &&
+        "question" in question &&
+        typeof question.question === "string" &&
+        question.question.trim() !== "" &&
+        (
+            question.type === "single" && (
+                "variants" in question &&
+                Array.isArray(question.variants) &&
+                question.variants.length >= 2 &&
+                question.variants.every(item => typeof item === "string" && item.trim() !== "") &&
+                "rightAnswer" in question && 
+                typeof question.rightAnswer === "number" &&
+                question.variants.some((_, index) => index === question.rightAnswer)
+            ) ||
+            question.type === "multiple" && (
+                "variants" in question &&
+                Array.isArray(question.variants) &&
+                question.variants.length >= 2 &&
+                question.variants.every(item => typeof item === "string" && item.trim() !== "") &&
+                "rightAnswer" in question &&
+                Array.isArray(question.rightAnswer) &&
+                question.rightAnswer.length > 0 &&
+                new Set(question.rightAnswer).size === question.rightAnswer.length &&
+                question.rightAnswer.every(item => typeof item === "number") &&
+                question.rightAnswer.every(item => Array.isArray(question.variants) && question.variants.some((_, index) => index === item))
+            ) ||
+            question.type === "text" && (
+                "rightAnswer" in question &&
+                typeof question.rightAnswer === "string" &&
+                question.rightAnswer.trim() !== ""
+            )
+        )
+    )
+}
+
 function IsTest(test: unknown): test is TestType {
     return (
       typeof test === "object" &&
@@ -41,7 +82,9 @@ function IsTest(test: unknown): test is TestType {
       "description" in test &&
       typeof test.description === "string" &&
       "questions" in test &&
-      Array.isArray(test.questions)
+      Array.isArray(test.questions) &&
+      test.questions.length > 0 &&
+      test.questions.every(IsValidQuestion)
     )
 }
 

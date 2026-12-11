@@ -13,6 +13,10 @@ type QuestionTypeSelectProps = {
     index: number
 }
 
+type CreateTestFormProps = {
+    tests: TestType[]
+}
+
 function generateId(tests: TestType[]): string {
     const newId = Math.random().toString(36).slice(2, 8);
 
@@ -44,7 +48,7 @@ function createEmptyTest(tests: TestType[]): TestType {
 
 function QuestionTypeSelect({setNewTest, ques, index}: QuestionTypeSelectProps) {
     return (
-        <select id={`question-id-${ques.id}`} value={ques.type} onChange={e => {
+        <select id={`question-type-${ques.id}`} value={ques.type} onChange={e => {
             const type = e.target.value
 
             if (type === "single") {
@@ -137,18 +141,9 @@ function validateDraft(newTest: TestType): string | null {
     return null
 }
 
-function CreateTestPage() {
+function CreateTestForm({tests}: CreateTestFormProps) {
     const navigate = useNavigate()
-
-    const tests = getTests()
-
     const [creatingErrorText, setCreatingErrorText] = useState("")
-
-    if (tests === null) {
-        setCreatingErrorText("Не вдалося прочитати тести. Відновіть їх на головній сторінці.")
-        return
-    }
-
     const [newTest, setNewTest] = useState<TestType>(() => createEmptyTest(tests))
 
     return (
@@ -357,13 +352,6 @@ function CreateTestPage() {
                                                         ...prev,
                                                         questions: prev.questions.filter((item) => {
                                                             return item.id !== ques.id
-                                                        }).map((item) => {
-                                                            if (item.id > ques.id) return {
-                                                                ...item,
-                                                                id: item.id - 1
-                                                            }
-
-                                                            return item
                                                         })
                                                     }))
                                                 }} style={(newTest.questions.length <= 1) ? { display: "none" } : { display: "block" }} type="button">Видалити запитання</button>
@@ -400,7 +388,7 @@ function CreateTestPage() {
                                                 
                                                 {(ques.variants.map((variant, varIndex) => {
                                                     return <div className="answer-option-row" key={varIndex}>
-                                                        <input onChange={(e) => {
+                                                        <input aria-label={`Варіант ${varIndex + 1} правильний`} onChange={(e) => {
                                                             if (e.target.checked) {
                                                                 setNewTest((prev) => ({
                                                                     ...prev,
@@ -450,7 +438,7 @@ function CreateTestPage() {
                                                             }))
                                                         }} placeholder={`Варіант ${varIndex + 1}`} required value={variant} type="text" />
                                                         
-                                                        <button type="button" onClick={() => {
+                                                        <button type="button" aria-label={`Видалити варіант ${varIndex + 1}`} onClick={() => {
                                                             setNewTest((prev) => ({
                                                                 ...prev,
                                                                 questions: prev.questions.map((quesItem, quesIndex) => {
@@ -512,13 +500,6 @@ function CreateTestPage() {
                                                         ...prev,
                                                         questions: prev.questions.filter((item) => {
                                                             return item.id !== ques.id
-                                                        }).map((item) => {
-                                                            if (item.id > ques.id) return {
-                                                                ...item,
-                                                                id: item.id - 1
-                                                            }
-
-                                                            return item
                                                         })
                                                     }))
                                                 }} style={(newTest.questions.length <= 1) ? { display: "none" } : { display: "block" }} type="button">Видалити запитання</button>
@@ -602,6 +583,27 @@ function CreateTestPage() {
             <AppFooter />
         </>
     )
+}
+
+function CreateTestPage() {
+    const tests = getTests()
+
+    if (tests === null) {
+        return (
+            <>
+                <AppHeader type="back-to-home" />
+                <main>
+                    <div className="content">
+                        <h1>Не вдалося прочитати тести</h1>
+                        <p>Відновіть початкові тести на головній сторінці.</p>
+                    </div>
+                </main>
+                <AppFooter />
+            </>
+        )
+    }
+
+    return <CreateTestForm tests={tests} />
 }
 
 export default CreateTestPage
