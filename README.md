@@ -1,5 +1,9 @@
 # Quizora
 
+[Відкрити демоверсію / Live demo](https://quizora-arsen.vercel.app/)
+
+![Проходження тесту «Основи JavaScript» у Quizora](docs/screenshots/quiz-taking.png)
+
 ## 🇺🇦 Українською
 
 Quizora — вебзастосунок для створення та проходження тестів. Тести й результати зберігаються локально в браузері за допомогою `localStorage`.
