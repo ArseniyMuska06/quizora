@@ -6,6 +6,10 @@
     margin-bottom: 1rem;
 }
 
+.test-taking-head > p {
+    overflow-wrap: anywhere;
+}
+
 .test-taking-progress {
     display: flex;
     justify-content: space-between;

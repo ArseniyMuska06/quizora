@@ -299,7 +299,7 @@ function CreateTestForm({tests}: CreateTestFormProps) {
                                                                     return quesItem
                                                                 })
                                                             }))
-                                                        }} placeholder={`Варіант ${varIndex + 1}`} required value={variant} type="text" />
+                                                        }} aria-label={`Текст варіанта ${varIndex + 1}`} placeholder={`Варіант ${varIndex + 1}`} required value={variant} type="text" />
                                                         
                                                         <button type="button" aria-label={`Видалити варіант ${varIndex + 1}`} onClick={() => {
                                                             setNewTest((prev) => ({
@@ -441,7 +441,7 @@ function CreateTestForm({tests}: CreateTestFormProps) {
                                                                     return quesItem
                                                                 })
                                                             }))
-                                                        }} placeholder={`Варіант ${varIndex + 1}`} required value={variant} type="text" />
+                                                        }} aria-label={`Текст варіанта ${varIndex + 1}`} placeholder={`Варіант ${varIndex + 1}`} required value={variant} type="text" />
                                                         
                                                         <button type="button" aria-label={`Видалити варіант ${varIndex + 1}`} onClick={() => {
                                                             setNewTest((prev) => ({
