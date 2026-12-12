@@ -4,7 +4,7 @@ export const defaultTests: TestType[] = [
   {
     "id": "js001",
     "name": "Основи JavaScript",
-    "description": "Короткий тест із трьох запитань про JavaScript.",
+    "description": "Короткий тест з двадцяти запитань про JavaScript.",
     "questions": [
       {
         "id": 1,

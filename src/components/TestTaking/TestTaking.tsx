@@ -144,7 +144,11 @@ function TestTaking({test} : TestInfoProps) {
 
                         <div className="test-taking-buttons">
                             <button className="prev-ques-button" onClick={() => setQuestionNumber(prev => prev-1)} disabled={questionNumber === 1}>Назад</button>
-                            <button onClick={() => setQuestionNumber(prev => prev+1)} className={(questionNumber === test.questions.length) ? "non-display-button" : "next-ques-button"}>Далі</button>
+                            <button onClick={() => {
+                                if (questionNumber === 9 && !showAllQuestions) setShowAllQuestions(true)
+
+                                setQuestionNumber(prev => prev+1)
+                            }} className={(questionNumber === test.questions.length) ? "non-display-button" : "next-ques-button"}>Далі</button>
                             <button onClick={() => {
                                 setShowResults(true)
                             }} className={(questionNumber === test.questions.length) ? "finish-test-button" : "non-display-button"}>Завершити</button>

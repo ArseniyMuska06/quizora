@@ -120,15 +120,21 @@ function getTests(): TestType[] | null {
 }
 
 function addTest(newTest: TestType) {
-    const QuizoraTests = getTests()
+    try {
+        const QuizoraTests = getTests()
 
-    if (QuizoraTests) {
-      const updatedTests: TestType[] = [
-          ...QuizoraTests,
-          newTest
-      ]
+        if (QuizoraTests === null) return false
 
-      localStorage.setItem("QuizoraTests", JSON.stringify(updatedTests))
+        const updatedTests: TestType[] = [
+            ...QuizoraTests,
+            newTest
+        ]
+
+        localStorage.setItem("QuizoraTests", JSON.stringify(updatedTests))
+
+        return true
+    } catch {
+        return false
     }
 }
 

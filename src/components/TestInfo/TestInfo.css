@@ -15,6 +15,7 @@
 .test-info-header h1 {
     margin: 1rem 0;
     font-size: 36pt;
+    overflow-wrap: anywhere;
 }
 
 .test-question-count {

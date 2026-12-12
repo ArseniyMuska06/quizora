@@ -42,14 +42,14 @@ function TestInfo({setTestAction, test} : TestInfoProps) {
                             <button className="text-button purple" onClick={() => handleResetStats()}>Скинути статистику</button>
                         </div>}
 
-                        {stats && <div className="test-stats">
+                        {testStats && <div className="test-stats">
                             <div className="last-result">
                                 <p className="text">Останній результат</p>
-                                <p className="number">{testStats ? testStats.lastResult : 0}%</p>
+                                <p className="number">{testStats.lastResult}%</p>
                             </div>
                             <div className="best-result">
                                 <p className="text">Найкращий результат</p>
-                                <p className="number">{testStats ? testStats.bestResult : 0}%</p>
+                                <p className="number">{testStats.bestResult}%</p>
                             </div>
                         </div>}
 

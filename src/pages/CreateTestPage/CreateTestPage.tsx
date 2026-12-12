@@ -184,8 +184,13 @@ function CreateTestForm({tests}: CreateTestFormProps) {
                                 })
                             }
 
-                            addTest(preparedNewTest)
-                            navigate('/')
+                            const isAdded = addTest(preparedNewTest)
+
+                            if (!isAdded) {
+                                setCreatingErrorText("Не вдалося зберегти тест. Введені дані залишилися у формі")
+                            } else {
+                                navigate('/')
+                            }
                         }
                     }}>
                         <div className="test-editor-fieldset">
@@ -530,10 +535,10 @@ function CreateTestForm({tests}: CreateTestFormProps) {
 
                                             <div className="form-field">
                                                 <div className="answer-options-header">
-                                                    <p>Правильна відповідь</p>
+                                                    <label htmlFor={`right-answer-${ques.id}`}>Правильна відповідь</label>
                                                 </div>
 
-                                                <input placeholder="Введіть правильну відповідь" required type="text" onChange={e => {
+                                                <input id={`right-answer-${ques.id}`} placeholder="Введіть правильну відповідь" required type="text" onChange={e => {
                                                     const rightAnswer = e.target.value
 
                                                     setNewTest((prev) => ({

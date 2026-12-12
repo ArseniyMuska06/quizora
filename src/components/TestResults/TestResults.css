@@ -24,6 +24,10 @@
     align-items: flex-end;
 }
 
+.test-results-info h1 {
+    overflow-wrap: anywhere;
+}
+
 .test-results-count {
     color: #696276;
     font-size: 12pt;

@@ -63,6 +63,10 @@ function GetStatusLabel(answerCheck: GradeAnswerResultType): string {
 function TestResults({test, testAnswers}: ParamsType) {
     const navigate = useNavigate()
 
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [])
+
     const rightAnswersCount = test.questions.filter((item, index) => {
         const yourVariant = testAnswers[index]
         const answerCheck = GradeAnswer({question: item, answer: yourVariant})

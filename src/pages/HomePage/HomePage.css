@@ -20,6 +20,10 @@
     color: black;
 }
 
+.test-preview p {
+    overflow-wrap: anywhere;
+}
+
 .test-preview:hover {
     border-color: #d8c9f8;
     transform: translateY(-3px);
